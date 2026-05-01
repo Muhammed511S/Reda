@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - دكان الأخوة</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 48px;
+        }
+        
+        .auth-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .user-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-type-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #bdc3c7;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: -2px;
+        }
+        
+        .user-type-btn:hover {
+            color: #e2a03f;
+        }
+        
+        .user-type-btn.active {
+            color: #e2a03f;
+            border-bottom-color: #e2a03f;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #bdc3c7;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: -2px;
+        }
+        
+        .tab-btn:hover {
+            color: #e2a03f;
+        }
+        
+        .tab-btn.active {
+            color: #e2a03f;
+            border-bottom-color: #e2a03f;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #e2a03f;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .form-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #e2a03f, #d35400);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(226, 160, 63, 0.3);
+        }
+        
+        .form-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #e2a03f;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link a:hover {
+            opacity: 0.8;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #27ae60, #1abc9c);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            z-index: 2000;
+            transition: all 0.4s ease;
+            opacity: 0;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo">🏪</div>
+        
+        <div class="auth-card">
+            <!-- Login Form -->
+            <div class="tab-content active" id="tab-login">
+                <div class="form-group">
+                    <label class="form-label">📧 البريد الإلكتروني أو الهاتف</label>
+                    <input type="text" id="loginIdentifier" class="form-input" placeholder="أدخل البريد أو الهاتف">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔐 كلمة المرور</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="أدخل كلمة المرور">
+                </div>
+                <button class="form-submit" id="loginBtn" onclick="handleLogin()">دخول</button>
+                <div class="back-link" style="margin-top: 16px;">
+                    <button type="button" class="form-submit" style="background: #27ae60;" onclick="showRegister()">إنشاء حساب</button>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div class="tab-content" id="tab-register">
+                <div class="form-group">
+                    <label class="form-label">👤 الاسم</label>
+                    <input type="text" id="registerName" class="form-input" placeholder="أدخل اسمك">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📞 رقم الهاتف</label>
+                    <input type="tel" id="registerPhone" class="form-input" placeholder="أدخل رقمك">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📧 البريد الإلكتروني (اختياري)</label>
+                    <input type="email" id="registerEmail" class="form-input" placeholder="أدخل بريدك">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔐 كلمة المرور</label>
+                    <input type="password" id="registerPassword" class="form-input" placeholder="أدخل كلمة مرور آمنة">
+                </div>
+                <button class="form-submit" id="registerBtn" onclick="handleRegister()">إنشاء حساب</button>
+                <div class="back-link" style="margin-top: 16px;">
+                    <button type="button" class="form-submit" style="background: #3498db;" onclick="showLogin()">العودة للدخول</button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        // Check if user is already logged in
+        async function checkSession() {
+            try {
+                const customerRes = await fetch('api/auth/check-session.php');
+                const customerData = await customerRes.json();
+                if (customerData.logged_in) {
+                    window.location.href = 'index.php';
+                    return;
+                }
+
+                const adminRes = await fetch('api/admin/check-session.php');
+                const adminData = await adminRes.json();
+                if (adminData.logged_in) {
+                    window.location.href = 'admin/index.php';
+                    return;
+                }
+            } catch (err) {
+                console.error('Session check failed:', err);
+            }
+        }
+
+        function showRegister() {
+            document.getElementById('tab-login').classList.remove('active');
+            document.getElementById('tab-register').classList.add('active');
+        }
+
+        function showLogin() {
+            document.getElementById('tab-register').classList.remove('active');
+            document.getElementById('tab-login').classList.add('active');
+        }
+
+        async function handleLogin() {
+            const identifier = document.getElementById('loginIdentifier').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const btn = document.getElementById('loginBtn');
+
+            if (!identifier || !password) {
+                showToast('⚠️ أدخل جميع البيانات', true);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const res = await fetch('api/auth/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identifier, password }),
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast('✅ تم الدخول بنجاح');
+                    setTimeout(() => {
+                        if (data.role === 'admin') {
+                            window.location.href = 'api/admin/index.php';
+                        } else {
+                            window.location.href = 'index.php';
+                        }
+                    }, 1200);
+                } else {
+                    showToast('❌ ' + data.message, true);
+                    btn.disabled = false;
+                    btn.textContent = 'دخول';
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('❌ خطأ في الاتصال', true);
+                btn.disabled = false;
+                btn.textContent = 'دخول';
+            }
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('registerName').value.trim();
+            const phone = document.getElementById('registerPhone').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            const btn = document.getElementById('registerBtn');
+
+            if (!name || !phone || !password) {
+                showToast('⚠️ أدخل جميع البيانات المطلوبة', true);
+                return;
+            }
+
+            if (password.length < 6) {
+                showToast('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل', true);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const res = await fetch('api/auth/register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, phone, email: email || null, password }),
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast('✅ تم إنشاء الحساب بنجاح');
+                    setTimeout(() => {
+                        window.location.href = 'index.php';
+                    }, 1200);
+                } else {
+                    showToast('❌ ' + data.message, true);
+                    btn.disabled = false;
+                    btn.textContent = 'إنشاء حساب';
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('❌ خطأ في الاتصال', true);
+                btn.disabled = false;
+                btn.textContent = 'إنشاء حساب';
+            }
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>
